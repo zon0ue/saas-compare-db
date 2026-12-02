@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ふるさと納税 ぴったり提案ツール</title>
+<meta name="description" content="年収を入れると控除上限額がわかり、好きなジャンルとこだわりを選ぶだけで、上限にぴったり収まる返礼品の組み合わせを自動で提案します。">
+<style>
+:root { --navy:#1f2d54; --red:#c83232; --cream:#fff8ec; --gray:#5a5a5a;}
+* { box-sizing:border-box;}
+body { margin:0; font-family:"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--cream); color:#222; line-height:1.7;}
+header { background:var(--navy); color:#fff; padding:28px 16px 22px; text-align:center;}
+header h1 { margin:0; font-size:1.4rem;}
+header p { margin:6px 0 0; color:#c8d2eb; font-size:.92rem;}
+.pr { font-size:.78rem; color:#888; text-align:center; margin:10px 0 0;}
+main { max-width:680px; margin:0 auto; padding:16px;}
+.card { background:#fff; border-radius:16px; padding:20px; margin:16px 0; box-shadow:0 2px 8px rgba(0,0,0,.06);}
+label { display:block; font-weight:700; color:var(--navy); margin:14px 0 6px;}
+.hint { font-weight:400; color:#888; font-size:.82rem;}
+input, select { width:100%; font-size:1.05rem; padding:10px 12px; border:2px solid #dde; border-radius:10px; background:#fff;}
+input:focus, select:focus { outline:none; border-color:var(--navy);}
+.row { display:flex; gap:12px;}.row > div { flex:1;}
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;}
+.chip { border:2px solid #dde; border-radius:999px; padding:8px 14px; font-size:.95rem; cursor:pointer; background:#fff; user-select:none;}
+.chip.on { border-color:var(--red); background:#fdeeee; color:var(--red); font-weight:700;}
+button.go { width:100%; margin-top:20px; padding:14px; font-size:1.1rem; font-weight:700; color:#fff; background:var(--red); border:0; border-radius:12px; cursor:pointer;}
+#result { display:none;}
+#result.big { font-size:2.4rem; font-weight:900; color:var(--red); text-align:center; margin:4px 0;}
+#result.sub { color:var(--gray); font-size:.9rem; text-align:center;}
+.basket { margin-top:14px;}
+.item { display:flex; gap:10px; align-items:flex-start; border-top:1px solid #eee; padding:12px 0;}
+.item.cat { flex:none; font-size:.75rem; font-weight:700; color:#fff; background:var(--navy); border-radius:6px; padding:2px 8px; margin-top:3px;}
+.item.nm { font-weight:700;}
+.item.meta { font-size:.82rem; color:var(--gray);}
+.item.price { margin-left:auto; flex:none; font-weight:900; color:var(--red); white-space:nowrap;}
+.item a { font-size:.82rem;}
+.total { display:flex; justify-content:space-between; font-weight:900; color:var(--navy); border-top:2px solid var(--navy); padding-top:10px; margin-top:6px;}
+.note { font-size:.8rem; color:#777;}
+h2 { font-size:1.15rem; color:var(--navy); margin:0 0 10px;}
+footer { text-align:center; font-size:.75rem; color:#999; padding:24px 16px 40px;}
+</style>
+</head>
+<body>
+<header>
+<h1>ふるさと納税 ぴったり提案ツール</h1>
+<p>年収と好みを入れるだけ。上限にぴったりの組み合わせを自動で提案します</p>
+</header>
+<p class="pr">※このページはアフィリエイト広告（PR）を利用しています</p>
+<main>
+<div class="card">
+<h2>1. あなたの控除上限額を計算</h2>
+<label>今年の給与収入（額面・年収）<span class="hint">　万円</span></label>
+<input id="income" type="number" inputmode="numeric" min="100" max="5000" value="500">
+<label>社会保険料<span class="hint">　わからなければ空欄（年収の15%で計算）</span></label>
+<input id="social" type="number" inputmode="numeric" placeholder="例：75（万円）">
+<label>配偶者</label>
+<select id="spouse">
+<option value="none">いない／共働き（配偶者の年収が201万円超）</option>
+<option value="dep">いる（配偶者の年収が103万円以下）</option>
+</select>
+<div class="row">
+<div><label>16〜18歳の子</label>
+<select id="kid16"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+<div><label>19〜22歳の子</label>
+<select id="kid19"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+</div>
+<label>今年すでに寄付した金額<span class="hint">　円（なければ0）</span></label>
+<input id="donated" type="number" inputmode="numeric" value="0">
+</div>
+
+<div class="card">
+<h2>2. 好みを教えてください</h2>
+<label>ほしいジャンル（複数OK）</label>
+<div class="chips" id="cats"></div>
+<label>こだわり</label>
+<select id="style">
+<option value="balance">バランスよくいろいろ（おすすめ）</option>
+<option value="rate">還元率重視（お得さ優先）</option>
+<option value="bulk">量たっぷり（日用品・お米中心）</option>
+</select>
+<button class="go" onclick="propose()">上限ぴったりの組み合わせを提案する</button>
+</div>
+
+<div class="card" id="result">
+<div class="sub">あなたの控除上限額の目安</div>
+<div class="big" id="limit">-</div>
+<div class="sub" id="remainLine"></div>
+<div class="basket" id="basket"></div>
+<p class="note">※寄付金額は2026年12月時点の目安です。返礼品の価格・内容は変わることがあるため、リンク先のさとふるで最新情報を確認してください。結果はあくまで目安です。住宅ローン控除・医療費控除・iDeCoなどがある人、自営業や年金収入の人は上限額が変わります。</p>
+</div>
+
+<div class="card">
+<h2>このツールの使い方</h2>
+<p class="note">・上限額は総務省の目安表と同じ計算方法（住民税所得割額の20%を上限とする特例控除）による概算です。<br>
+・「還元率」は返礼品の調達価格が寄付額の3割以下という総務省ルールを踏まえた目安です。<br>
+・確実にするなら、計算結果より少し低めの金額で寄付するのがおすすめです。寄付は12月31日までの決済分が2026年分です。</p>
+</div>
+</main>
+<footer>計算方法：住民税所得割額の20%を上限とする特例控除の計算式（総務省の説明資料）にもとづく概算。2026年12月時点の税制で作成。</footer>
+
+<script>
+/* ===== さとふる検索リンクのベースURL（ブラウザで実測確認後に設定）===== */
+const SATOFULL_SEARCH_BASE = ""; // 例: "https://www.satofull.jp/products/list.php?q="
+
+/* ===== 返礼品データ（価格は2026年12月時点の目安。リンク先で最新価格を確認）===== */
+const GIFTS = [
+// お肉
+{ name:"豚肉5種セット 2kg（小分け）", city:"大分県佐伯市", price:10000, cat:"お肉", qty:"約2kg", rate:28, kw:"豚肉 5種 セット"},
+{ name:"黒豚しゃぶしゃぶ用 1.5kg", city:"鹿児島県", price:10000, cat:"お肉", qty:"約1.5kg", rate:29, kw:"黒豚 しゃぶしゃぶ"},
+{ name:"みやざき地頭鶏 1.5kg", city:"宮崎県", price:10000, cat:"お肉", qty:"約1.5kg", rate:28, kw:"地頭鶏"},
+{ name:"宮崎県産黒毛和牛切り落とし 1kg", city:"宮崎県", price:15000, cat:"お肉", qty:"1kg", rate:29, kw:"宮崎牛 切り落とし"},
+{ name:"佐賀牛 しゃぶしゃぶ・すき焼き用 800g", city:"佐賀県伊万里市", price:20000, cat:"お肉", qty:"800g", rate:29, kw:"佐賀牛 しゃぶしゃぶ"},
+{ name:"佐賀牛 焼肉用カルビ 600g", city:"佐賀県吉野ヶ里町", price:20000, cat:"お肉", qty:"600g", rate:29, kw:"佐賀牛 焼肉 カルビ"},
+{ name:"佐賀牛 A5切り落とし 1kg", city:"佐賀県吉野ヶ里町", price:22000, cat:"お肉", qty:"1kg", rate:29, kw:"佐賀牛 A5 切り落とし"},
+{ name:"佐賀牛 焼肉用 1kg", city:"佐賀県吉野ヶ里町", price:27000, cat:"お肉", qty:"1kg", rate:29, kw:"佐賀牛 焼肉"},
+{ name:"松阪牛 肩ロース・モモ・バラ 1kg", city:"三重県多気町", price:30000, cat:"お肉", qty:"1kg", rate:28, kw:"松阪牛"},
+{ name:"山形牛サーロインステーキ 200g×3枚", city:"山形県", price:20000, cat:"お肉", qty:"600g", rate:29, kw:"山形牛 サーロイン"},
+// 海鮮
+{ name:"まぐろ赤身 1kg", city:"静岡県", price:10000, cat:"海鮮", qty:"1kg", rate:29, kw:"まぐろ 赤身"},
+{ name:"北海道産ホタテ 1kg", city:"北海道", price:12000, cat:"海鮮", qty:"1kg", rate:29, kw:"ホタテ"},
+{ name:"うなぎ蒲焼 5尾", city:"鹿児島県", price:15000, cat:"海鮮", qty:"5尾", rate:29, kw:"うなぎ 蒲焼"},
+{ name:"北海道産いくら醤油漬け 500g", city:"北海道", price:15000, cat:"海鮮", qty:"500g", rate:29, kw:"いくら 醤油漬け"},
+// お米
+{ name:"魚沼産コシヒカリ 10kg", city:"新潟県", price:15000, cat:"お米", qty:"10kg", rate:28, kw:"魚沼産 コシヒカリ"},
+{ name:"お米 20kg（銘柄米）", city:"山形県", price:20000, cat:"お米", qty:"20kg", rate:28, kw:"お米 20kg"},
+// フルーツ
+{ name:"シャインマスカット 1房", city:"山梨県", price:10000, cat:"フルーツ", qty:"1房", rate:28, kw:"シャインマスカット"},
+{ name:"さくらんぼ 佐藤錦 1kg", city:"山形県", price:15000, cat:"フルーツ", qty:"1kg", rate:28, kw:"さくらんぼ 佐藤錦"},
+// 日用品
+{ name:"トイレットペーパー 96ロール", city:"福島県", price:10000, cat:"日用品", qty:"96ロール", rate:29, kw:"トイレットペーパー"},
+{ name:"今治タオル詰合せ", city:"愛媛県今治市", price:10000, cat:"日用品", qty:"詰合せ", rate:28, kw:"今治タオル"},
+{ name:"サランラップ・ジップロックセット", city:"静岡県", price:10000, cat:"日用品", qty:"セット", rate:28, kw:"サランラップ ジップロック"},
+// お酒
+{ name:"日本酒 飲み比べセット 720ml×3本", city:"新潟県", price:10000, cat:"お酒", qty:"3本", rate:28, kw:"日本酒 飲み比べ"},
+{ name:"クラフトビール 24本セット", city:"長野県", price:20000, cat:"お酒", qty:"24本", rate:28, kw:"クラフトビール"},
+];
+
+const CATS = ["お肉","海鮮","お米","フルーツ","日用品","お酒"];
+const picked = new Set(CATS);
+const catsEl = document.getElementById("cats");
+CATS.forEach(c => {
+const d = document.createElement("span");
+d.className = "chip on"; d.textContent = c;
+d.onclick = () => { if (picked.has(c)) { picked.delete(c); d.classList.remove("on");} else { picked.add(c); d.classList.add("on");}};
+catsEl.appendChild(d);
+});
+
+function kyuyoKojo(y) {
+if (y <= 1900000) return 650000;
+if (y <= 3600000) return y * 0.3 + 80000;
+if (y <= 6600000) return y * 0.2 + 440000;
+if (y <= 8500000) return y * 0.1 + 1100000;
+return 1950000;
+}
+function itRate(t) {
+const b = [[1950000,.05],[3300000,.10],[6950000,.20],[9000000,.23],[18000000,.33],[40000000,.40]];
+for (const [lim, r] of b) if (t <= lim) return r;
+return.45;
+}
+function limitOf(income, social, spouse, k16, k19) {
+const kyuyo = Math.max(0, income - kyuyoKojo(income));
+const rDed = 430000 + (spouse? 330000: 0) + k16 * 330000 + k19 * 450000;
+const rTax = Math.max(0, Math.floor((kyuyo - social - rDed) / 1000) * 1000);
+const diff = 50000 + (spouse? 50000: 0) + k16 * 50000 + k19 * 180000;
+let adj = rTax <= 2000000? Math.min(diff, rTax) * 0.05: Math.max((diff - (rTax - 2000000)) * 0.05, 2500);
+if (rTax === 0) adj = 0;
+const shotokuwari = Math.max(0, rTax * 0.10 - adj);
+const iDed = 580000 + (spouse? 380000: 0) + k16 * 380000 + k19 * 630000;
+const iTax = Math.max(0, kyuyo - social - iDed);
+const rate = iTax > 0? itRate(iTax) * 1.021: 0;
+const lim = shotokuwari * 0.2 / (0.9 - rate) + 2000;
+return Math.max(0, Math.floor(lim / 1000) * 1000);
+}
+function yen(n) { return n.toLocaleString("ja-JP") + "円";}
+function searchUrl(g) {
+if (!SATOFULL_SEARCH_BASE) return "";
+return SATOFULL_SEARCH_BASE + encodeURIComponent(g.kw);
+}
+function propose() {
+const income = Number(document.getElementById("income").value) * 10000;
+if (!income || income < 1000000) { document.getElementById("income").focus(); return;}
+const sIn = document.getElementById("social").value;
+const social = sIn === ""? income * 0.15: Number(sIn) * 10000;
+const spouse = document.getElementById("spouse").value === "dep";
+const k16 = +document.getElementById("kid16").value, k19 = +document.getElementById("kid19").value;
+const donated = Number(document.getElementById("donated").value) || 0;
+const limit = limitOf(income, social, spouse, k16, k19);
+let remain = Math.max(0, limit - donated);
+document.getElementById("result").style.display = "block";
+document.getElementById("limit").textContent = yen(limit);
+document.getElementById("remainLine").textContent = donated > 0? ("残りの枠：" + yen(remain)): "自己負担2,000円で寄付できる金額の目安（1,000円未満切り捨て）";
+
+const style = document.getElementById("style").value;
+let pool = GIFTS.filter(g => picked.has(g.cat));
+if (pool.length === 0) pool = GIFTS.slice();
+if (style === "rate") pool = pool.slice().sort((a,b) => b.rate - a.rate || a.price - b.price);
+else if (style === "bulk") {
+const bulkFirst = g => (g.cat === "日用品" || g.cat === "お米")? 0: 1;
+pool = pool.slice().sort((a,b) => bulkFirst(a) - bulkFirst(b) || b.price - a.price);
+} else {
+// バランス：カテゴリをローテーションしながら価格順に
+const byCat = {};
+pool.forEach(g => (byCat[g.cat] = byCat[g.cat] || []).push(g));
+Object.values(byCat).forEach(l => l.sort((a,b) => a.price - b.price));
+pool = [];
+let i = 0, added = true;
+while (added) { added = false; for (const c of CATS) { const l = byCat[c]; if (l && l[i]) { pool.push(l[i]); added = true;}} i++;}
+}
+const basket = [];
+for (const g of pool) {
+if (remain - g.price < 0) continue;
+if (remain - g.price < 5000 && basket.length > 0 && remain - g.price > 0) { /* 残りが5,000円未満になる組み合わせは避けて次へ */}
+basket.push(g); remain -= g.price;
+if (remain < 10000) break;
+}
+const spent = basket.reduce((s,g) => s + g.price, 0);
+const el = document.getElementById("basket");
+if (basket.length === 0) {
+el.innerHTML = "<p>残りの枠では提案できる返礼品がありませんでした。1万円以上の枠があると提案できます。</p>";
+} else {
+el.innerHTML = "<h2>おすすめの組み合わせ</h2>" + basket.map(g => {
+const url = searchUrl(g);
+const link = url? '<a href="' + url + '" target="_blank" rel="sponsored noopener">さとふるでこの返礼品を探す</a>': '<span class="note">さとふるで「' + g.kw + '」と検索してください</span>';
+return '<div class="item"><span class="cat">' + g.cat + '</span><div><div class="nm">' + g.name + '</div><div class="meta">' + g.city + '・' + g.qty + '・還元率の目安 約' + g.rate + '%</div>' + link + '</div><span class="price">' + yen(g.price) + '</span></div>';
+}).join("") + '<div class="total"><span>合計寄付額</span><span>' + yen(spent) + '</span></div><div class="total"><span>使いきれなかった枠</span><span>' + yen(remain) + '</span></div>';
+}
+document.getElementById("result").scrollIntoView({ behavior: "smooth"});
+}
+</script>
+</body>
+</html>

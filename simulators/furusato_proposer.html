@@ -36,6 +36,9 @@ button.go { width:100%; margin-top:20px; padding:14px; font-size:1.1rem; font-we
 .item a { font-size:.82rem;}
 .total { display:flex; justify-content:space-between; font-weight:900; color:var(--navy); border-top:2px solid var(--navy); padding-top:10px; margin-top:6px;}
 .note { font-size:.8rem; color:#777;}
+.portal { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+.portal a { flex:1; min-width:200px; text-align:center; padding:12px; border-radius:10px; font-weight:700; text-decoration:none; color:#fff; background:var(--navy);}
+.portal a.alt { background:#fff; color:var(--navy); border:2px solid var(--navy);}
 h2 { font-size:1.15rem; color:var(--navy); margin:0 0 10px;}
 footer { text-align:center; font-size:.75rem; color:#999; padding:24px 16px 40px;}
 </style>
@@ -87,6 +90,15 @@ footer { text-align:center; font-size:.75rem; color:#999; padding:24px 16px 40px
 <div class="sub" id="remainLine"></div>
 <div class="basket" id="basket"></div>
 <p class="note">※寄付金額は2026年12月時点の目安です。返礼品の価格・内容は変わることがあるため、リンク先のさとふるで最新情報を確認してください。結果はあくまで目安です。住宅ローン控除・医療費控除・iDeCoなどがある人、自営業や年金収入の人は上限額が変わります。</p>
+</div>
+
+<div class="card">
+<h2>寄付はここからできます</h2>
+<p class="note">提案した返礼品は、下のポータルで名前や自治体名を検索すると見つかります。どちらのポータルも寄付額の1%が運営費として当サイトに還元される場合があります（あなたの負担は増えません）。</p>
+<div class="portal">
+<a href="https://px.a8.net/svt/ejp?a8mat=4BIH3G+BX9JXU+54OC+5YJRM" target="_blank" rel="sponsored noopener">au PAY ふるさと納税で探す</a>
+<a class="alt" href="https://px.a8.net/svt/ejp?a8mat=4BIH3G+BZ1UR6+5IMU+5YJRM" target="_blank" rel="sponsored noopener">ふるさと本舗で探す</a>
+</div>
 </div>
 
 <div class="card">
@@ -222,7 +234,7 @@ el.innerHTML = "<h2>おすすめの組み合わせ</h2>" + basket.map(g => {
 const url = searchUrl(g);
 const link = url? '<a href="' + url + '" target="_blank" rel="sponsored noopener">さとふるでこの返礼品を探す</a>': '<span class="note">さとふるで「' + g.kw + '」と検索してください</span>';
 return '<div class="item"><span class="cat">' + g.cat + '</span><div><div class="nm">' + g.name + '</div><div class="meta">' + g.city + '・' + g.qty + '・還元率の目安 約' + g.rate + '%</div>' + link + '</div><span class="price">' + yen(g.price) + '</span></div>';
-}).join("") + '<div class="total"><span>合計寄付額</span><span>' + yen(spent) + '</span></div><div class="total"><span>使いきれなかった枠</span><span>' + yen(remain) + '</span></div>';
+}).join("") + '<div class="total"><span>合計寄付額</span><span>' + yen(spent) + '</span></div><div class="total"><span>使いきれなかった枠</span><span>' + yen(remain) + '</span></div>' + '<div class="portal"><a href="https://px.a8.net/svt/ejp?a8mat=4BIH3G+BX9JXU+54OC+5YJRM" target="_blank" rel="sponsored noopener">au PAY ふるさと納税で探す</a><a class="alt" href="https://px.a8.net/svt/ejp?a8mat=4BIH3G+BZ1UR6+5IMU+5YJRM" target="_blank" rel="sponsored noopener">ふるさと本舗で探す</a></div>';
 }
 document.getElementById("result").scrollIntoView({ behavior: "smooth"});
 }

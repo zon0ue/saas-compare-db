@@ -2,25 +2,82 @@
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NISA積立シミュレーター｜毎月の積立額から将来の金額を計算</title>
 <meta name="description" content="毎月の積立額・期間・想定利回りを入れるだけで、NISAで積立投資した場合の将来の金額と非課税メリットを計算できる無料シミュレーター。">
-<style>:root{--c:#14463c}*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff8ec;color:#222;line-height:1.7}
-header{background:var(--c);color:#fff;padding:26px 16px 20px;text-align:center}header h1{margin:0;font-size:1.4rem}header p{margin:6px 0 0;opacity:.85;font-size:.9rem}
-.pr{font-size:.78rem;color:#888;text-align:center;margin:10px 0 0}main{max-width:640px;margin:0 auto;padding:16px}
-.card{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-label{display:block;font-weight:700;color:#1f2d54;margin:14px 0 6px}.hint{font-weight:400;color:#888;font-size:.82rem}
-input,select{width:100%;font-size:16px;padding:10px 12px;border:2px solid #dde;border-radius:10px;background:#fff}
-input:focus,select:focus{outline:none;border-color:var(--c)}.row{display:flex;gap:10px}.row>div{flex:1}
-button{width:100%;margin-top:18px;padding:14px;font-size:1.05rem;font-weight:700;color:#fff;background:#c83232;border:0;border-radius:12px;cursor:pointer}
-button.sub{background:#fff;color:var(--c);border:2px solid var(--c);margin-top:10px;padding:10px}
-.res{text-align:center}.big{font-size:2.3rem;font-weight:900;color:#c83232;margin:4px 0}.muted{color:#5a5a5a;font-size:.9rem}
-h2{font-size:1.1rem;color:#1f2d54;margin:0 0 10px}.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.links a{display:block;text-align:center;padding:13px 8px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;background:var(--c)}
-.links a.main{grid-column:1/-1;background:#c83232;font-size:1.05rem}.note{font-size:.8rem;color:#777}
-table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border-bottom:1px solid #eee;padding:6px 4px;text-align:right}th:first-child,td:first-child{text-align:left}
-footer{text-align:center;font-size:.75rem;color:#999;padding:24px 16px 40px}
+<style>
+:root{
+  --navy:#122642; --navy-hover:#0b1a30; --navy-soft:#eef2f8;
+  --gold:#c9a227; --gold-hover:#b08d1f;
+  --ink:#1c2430; --muted:#4d5866; --hint:#5b6572;
+  --bg:#f4f6fa; --line:#d8dee8; --line-strong:#b9c3d4;
+  --red:#b3261e; --radius:14px;
+  --shadow:0 4px 16px rgba(18,38,66,.08);
+  --transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65;
+  -webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#122642 0%,#1d3a63 100%);color:#fff;
+  padding:34px 16px 28px;text-align:center;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:1.55rem;line-height:1.4;letter-spacing:.02em}
+header p{margin:8px 0 0;color:#c9d4e8;font-size:.95rem}
+.pr{font-size:.8rem;color:var(--hint);text-align:center;margin:12px 16px 0}
+main{max-width:680px;margin:0 auto;padding:8px 16px 16px}
+.card{background:#fff;border:1px solid #e3e8f0;border-radius:16px;padding:22px;margin:16px 0;box-shadow:var(--shadow)}
+h2{font-size:1.15rem;color:var(--navy);margin:0 0 12px;padding-left:10px;border-left:4px solid var(--gold);line-height:1.45}
+label{display:block;font-weight:700;color:var(--navy);margin:16px 0 6px}
+label:first-child{margin-top:0}
+.hint{font-weight:400;color:var(--hint);font-size:.85rem}
+input,select{width:100%;min-height:52px;font-size:16px;font-family:inherit;color:var(--ink);
+  padding:12px 14px;border:1.5px solid var(--line-strong);border-radius:12px;background:#fff;
+  transition:var(--transition)}
+input:hover,select:hover{border-color:var(--navy)}
+input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(201,162,39,.4)}
+.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}
+button{width:100%;min-height:54px;margin-top:20px;padding:14px;font-size:1.05rem;font-weight:700;
+  font-family:inherit;color:#fff;background:var(--navy);border:0;border-radius:12px;cursor:pointer;
+  transition:var(--transition)}
+button:hover{background:var(--navy-hover);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button.sub{background:#fff;color:var(--navy);border:2px solid var(--navy);margin-top:12px;min-height:50px}
+button.sub:hover{background:var(--navy-soft)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.res{text-align:center}
+.big{font-size:2.6rem;font-weight:900;color:var(--navy);margin:6px 0;line-height:1.25;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.muted,.sub{color:var(--muted);font-size:.92rem}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.links a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;
+  text-align:center;padding:13px 10px;border-radius:12px;color:#fff;text-decoration:none;
+  font-weight:700;background:var(--navy);transition:var(--transition)}
+.links a:hover{background:var(--navy-hover);transform:translateY(-1px);box-shadow:var(--shadow)}
+.links a.main{grid-column:1/-1;background:var(--gold);color:var(--navy);font-size:1.05rem;min-height:56px}
+.links a.main:hover{background:var(--gold-hover)}
+.links a small{display:block;font-weight:400;font-size:.8rem;opacity:.92}
+.note{font-size:.86rem;color:var(--muted);line-height:1.75}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th{background:var(--navy);color:#fff;font-weight:700;padding:10px;text-align:right}
+td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+tr:nth-child(even) td{background:#f4f6fa}
+footer{text-align:center;font-size:.8rem;color:var(--hint);padding:24px 16px 44px}
+@media (max-width:480px){
+  header{padding:28px 14px 22px}
+  header h1{font-size:1.32rem}
+  .card{padding:18px 16px;border-radius:14px}
+  .big{font-size:2.15rem}
+  .links{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  button:hover,.links a:hover{transform:none}
+}
 
-.fig{position:relative;height:260px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.grid3 div{background:#f6f6f6;border-radius:10px;padding:8px}.grid3 b{display:block;font-size:1.05rem;color:#1f2d54}
-.warn{color:#c83232;font-size:.85rem;margin-top:8px}
+.fig{position:relative;height:260px;margin-top:12px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.grid3 div{background:var(--navy-soft);border-radius:12px;padding:12px 8px;font-size:.9rem;color:var(--muted)}
+.grid3 b{display:block;font-size:1.12rem;color:var(--navy);margin-top:2px;font-variant-numeric:tabular-nums}
+.warn{color:var(--red);font-size:.88rem;margin-top:10px;font-weight:700}
 </style></head><body>
 <header><h1>NISA積立シミュレーター</h1><p>毎月の積立額から、将来の金額と非課税メリットを計算</p></header>
 <p class="pr">※このページはアフィリエイト広告（PR）を利用しています</p>

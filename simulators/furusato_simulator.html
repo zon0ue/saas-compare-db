@@ -6,33 +6,79 @@
 <title>ふるさと納税 控除上限額シミュレーター【2026年分・会社員向け】</title>
 <meta name="description" content="年収と家族構成を入れるだけで、ふるさと納税の控除上限額の目安がすぐわかる無料シミュレーター。上限内で選べる人気ジャンルの返礼品もチェックできます。">
 <style>
-  :root { --navy:#1f2d54; --red:#c83232; --orange:#f08228; --cream:#fff8ec; --gray:#5a5a5a; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--cream); color:#222; line-height:1.7; }
-  header { background:var(--navy); color:#fff; padding:28px 16px 22px; text-align:center; }
-  header h1 { margin:0; font-size:1.45rem; }
-  header p { margin:6px 0 0; color:#c8d2eb; font-size:.92rem; }
-  .pr { font-size:.78rem; color:#888; text-align:center; margin:10px 0 0; }
-  main { max-width:640px; margin:0 auto; padding:16px; }
-  .card { background:#fff; border-radius:16px; padding:20px; margin:16px 0; box-shadow:0 2px 8px rgba(0,0,0,.06); }
-  label { display:block; font-weight:700; color:var(--navy); margin:14px 0 6px; }
-  .hint { font-weight:400; color:#888; font-size:.82rem; }
-  input, select { width:100%; font-size:1.05rem; padding:10px 12px; border:2px solid #dde; border-radius:10px; background:#fff; }
-  input:focus, select:focus { outline:none; border-color:var(--navy); }
-  .row { display:flex; gap:12px; } .row > div { flex:1; }
-  button { width:100%; margin-top:20px; padding:14px; font-size:1.1rem; font-weight:700; color:#fff; background:var(--red); border:0; border-radius:12px; cursor:pointer; }
-  #result { display:none; text-align:center; }
-  #result .big { font-size:2.6rem; font-weight:900; color:var(--red); margin:4px 0; }
-  #result .sub { color:var(--gray); font-size:.9rem; }
-  .remain { margin-top:12px; padding:10px; background:var(--cream); border-radius:10px; font-weight:700; color:var(--navy); }
-  h2 { font-size:1.15rem; color:var(--navy); margin:0 0 10px; }
-  .links { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .links a { display:block; text-align:center; padding:14px 8px; border-radius:12px; color:#fff; text-decoration:none; font-weight:700; }
-  .links a small { display:block; font-weight:400; font-size:.78rem; opacity:.9; }
-  .note { font-size:.8rem; color:#777; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  th, td { border-bottom:1px solid #eee; padding:6px; text-align:right; } th:first-child, td:first-child { text-align:left; }
-  footer { text-align:center; font-size:.75rem; color:#999; padding:24px 16px 40px; }
+:root{
+  --navy:#122642; --navy-hover:#0b1a30; --navy-soft:#eef2f8;
+  --gold:#c9a227; --gold-hover:#b08d1f;
+  --ink:#1c2430; --muted:#4d5866; --hint:#5b6572;
+  --bg:#f4f6fa; --line:#d8dee8; --line-strong:#b9c3d4;
+  --red:#b3261e; --radius:14px;
+  --shadow:0 4px 16px rgba(18,38,66,.08);
+  --transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65;
+  -webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#122642 0%,#1d3a63 100%);color:#fff;
+  padding:34px 16px 28px;text-align:center;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:1.55rem;line-height:1.4;letter-spacing:.02em}
+header p{margin:8px 0 0;color:#c9d4e8;font-size:.95rem}
+.pr{font-size:.8rem;color:var(--hint);text-align:center;margin:12px 16px 0}
+main{max-width:680px;margin:0 auto;padding:8px 16px 16px}
+.card{background:#fff;border:1px solid #e3e8f0;border-radius:16px;padding:22px;margin:16px 0;box-shadow:var(--shadow)}
+h2{font-size:1.15rem;color:var(--navy);margin:0 0 12px;padding-left:10px;border-left:4px solid var(--gold);line-height:1.45}
+label{display:block;font-weight:700;color:var(--navy);margin:16px 0 6px}
+label:first-child{margin-top:0}
+.hint{font-weight:400;color:var(--hint);font-size:.85rem}
+input,select{width:100%;min-height:52px;font-size:16px;font-family:inherit;color:var(--ink);
+  padding:12px 14px;border:1.5px solid var(--line-strong);border-radius:12px;background:#fff;
+  transition:var(--transition)}
+input:hover,select:hover{border-color:var(--navy)}
+input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(201,162,39,.4)}
+.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}
+button{width:100%;min-height:54px;margin-top:20px;padding:14px;font-size:1.05rem;font-weight:700;
+  font-family:inherit;color:#fff;background:var(--navy);border:0;border-radius:12px;cursor:pointer;
+  transition:var(--transition)}
+button:hover{background:var(--navy-hover);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button.sub{background:#fff;color:var(--navy);border:2px solid var(--navy);margin-top:12px;min-height:50px}
+button.sub:hover{background:var(--navy-soft)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.res{text-align:center}
+.big{font-size:2.6rem;font-weight:900;color:var(--navy);margin:6px 0;line-height:1.25;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.muted,.sub{color:var(--muted);font-size:.92rem}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.links a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;
+  text-align:center;padding:13px 10px;border-radius:12px;color:#fff;text-decoration:none;
+  font-weight:700;background:var(--navy);transition:var(--transition)}
+.links a:hover{background:var(--navy-hover);transform:translateY(-1px);box-shadow:var(--shadow)}
+.links a.main{grid-column:1/-1;background:var(--gold);color:var(--navy);font-size:1.05rem;min-height:56px}
+.links a.main:hover{background:var(--gold-hover)}
+.links a small{display:block;font-weight:400;font-size:.8rem;opacity:.92}
+.note{font-size:.86rem;color:var(--muted);line-height:1.75}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+th{background:var(--navy);color:#fff;font-weight:700;padding:10px;text-align:right}
+td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+tr:nth-child(even) td{background:#f4f6fa}
+footer{text-align:center;font-size:.8rem;color:var(--hint);padding:24px 16px 44px}
+@media (max-width:480px){
+  header{padding:28px 14px 22px}
+  header h1{font-size:1.32rem}
+  .card{padding:18px 16px;border-radius:14px}
+  .big{font-size:2.15rem}
+  .links{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  button:hover,.links a:hover{transform:none}
+}
+
+#result{display:none;text-align:center}
+#result .big{font-size:2.7rem}
+.remain{margin-top:14px;padding:12px;background:var(--navy-soft);border-left:4px solid var(--gold);
+  border-radius:10px;font-weight:700;color:var(--navy)}
 </style>
 </head>
 <body>

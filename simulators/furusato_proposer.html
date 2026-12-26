@@ -225,7 +225,7 @@ catsEl.appendChild(d);
 });
 
 function kyuyoKojo(y) {
-if (y <= 1900000) return 650000;
+if (y <= 2200000) return Math.min(y, 740000); // 令和8・9年分: 給与所得控除の最低保障74万円（給与収入220万円以下）
 if (y <= 3600000) return y * 0.3 + 80000;
 if (y <= 6600000) return y * 0.2 + 440000;
 if (y <= 8500000) return y * 0.1 + 1100000;
@@ -236,6 +236,15 @@ const b = [[1950000,.05],[3300000,.10],[6950000,.20],[9000000,.23],[18000000,.33
 for (const [lim, r] of b) if (t <= lim) return r;
 return.45;
 }
+function kisoKojo(totalIncome) { // 令和8・9年分 所得税の基礎控除（国税庁No.1199）
+  if (totalIncome <= 4890000) return 1040000;
+  if (totalIncome <= 6550000) return 670000;
+  if (totalIncome <= 23500000) return 620000;
+  if (totalIncome <= 24000000) return 480000;
+  if (totalIncome <= 24500000) return 320000;
+  if (totalIncome <= 25000000) return 160000;
+  return 0;
+}
 function limitOf(income, social, spouse, k16, k19) {
 const kyuyo = Math.max(0, income - kyuyoKojo(income));
 const rDed = 430000 + (spouse? 330000: 0) + k16 * 330000 + k19 * 450000;
@@ -244,7 +253,7 @@ const diff = 50000 + (spouse? 50000: 0) + k16 * 50000 + k19 * 180000;
 let adj = rTax <= 2000000? Math.min(diff, rTax) * 0.05: Math.max((diff - (rTax - 2000000)) * 0.05, 2500);
 if (rTax === 0) adj = 0;
 const shotokuwari = Math.max(0, rTax * 0.10 - adj);
-const iDed = 580000 + (spouse? 380000: 0) + k16 * 380000 + k19 * 630000;
+const iDed = kisoKojo(kyuyo) + (spouse? 380000: 0) + k16 * 380000 + k19 * 630000;
 const iTax = Math.max(0, kyuyo - social - iDed);
 const rate = iTax > 0? itRate(iTax) * 1.021: 0;
 const lim = shotokuwari * 0.2 / (0.9 - rate) + 2000;
